@@ -1,0 +1,222 @@
+<!-- ... existing code ... -->
+                <div class="inline-block px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 text-xs font-bold uppercase tracking-widest mb-2">
+                    Game Simulasi 3D Berbilang Pemain
+                </div>
+                <h1 class="text-3xl sm:text-5xl font-black tracking-tight">APEX TRUCK <span class="text-sky-400">3D</span></h1>
+                <p class="text-slate-300 text-xs sm:text-sm mt-2">Elak trafik, kumpul syiling, naikkan tahap & berlumba beramai-ramai di lebuh raya!</p>
+            </div>
+                <h1 class="text-3xl sm:text-5xl font-black tracking-tight">APEX TRUCK <span class="text-sky-400">3D</span></h1>
+                <p class="text-slate-300 text-xs sm:text-sm mt-2">Pilih lori anda dan berlumba beramai-ramai di lebuh raya!</p>
+            </div>
+<!-- ... existing code ... -->
+            <!-- Pilihan Jenis Lori -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+                <button type="button" data-bike="superbike" class="bike-card selected rounded-2xl p-4 border border-white/20 bg-white/5 text-left cursor-pointer">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-bold text-base">Lori Kontena</span>
+                        <span class="text-lg">🚛</span>
+                    </div>
+                    <div class="text-[11px] text-slate-300 space-y-1">
+                        <div>Kelajuan: <span class="text-sky-400 font-bold">Sangat Tinggi</span></div>
+                        <div>Kawalan: <span class="text-emerald-400 font-bold">Seimbang</span></div>
+                        <div>Nyawa: <span class="text-rose-400 font-bold">4 ❤️</span></div>
+                    </div>
+                </button>
+
+                <button type="button" data-bike="kapcai" class="bike-card rounded-2xl p-4 border border-white/20 bg-white/5 text-left cursor-pointer">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-bold text-base">Lori Kargo</span>
+                        <span class="text-lg">🚚</span>
+                    </div>
+                    <div class="text-[11px] text-slate-300 space-y-1">
+                        <div>Kelajuan: <span class="text-sky-400 font-bold">Sederhana</span></div>
+                        <div>Kawalan: <span class="text-emerald-400 font-bold">Sangat Lincah</span></div>
+                        <div>Nyawa: <span class="text-rose-400 font-bold">3 ❤️</span></div>
+                    </div>
+                </button>
+
+                <button type="button" data-bike="cruiser" class="bike-card rounded-2xl p-4 border border-white/20 bg-white/5 text-left cursor-pointer">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-bold text-base">Lori Tipper</span>
+                        <span class="text-lg">🚜</span>
+                    </div>
+                    <div class="text-[11px] text-slate-300 space-y-1">
+                        <div>Kelajuan: <span class="text-sky-400 font-bold">Mantap</span></div>
+                        <div>Kawalan: <span class="text-emerald-400 font-bold">Berat & Kebal</span></div>
+                        <div>Nyawa: <span class="text-rose-400 font-bold">5 ❤️</span></div>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Panduan Ringkas Game -->
+            <div class="grid grid-cols-3 gap-2 text-center text-[11px] text-slate-300 bg-white/5 border border-white/10 rounded-xl p-3 mb-5">
+                <div><span class="font-bold text-sky-300">← / →</span> atau <span class="font-bold text-sky-300">A/D</span><br>Tukar Lorong</div>
+                <div><span class="font-bold text-emerald-300">↑ / ↓</span> atau <span class="font-bold text-emerald-300">W/S</span><br>Pecut / Brek</div>
+                <div><span class="font-bold text-amber-300">SPACE</span><br>Nitro Turbo</div>
+            </div>
+<!-- ... existing code ... -->
+        function createRemoteBikeMesh(type, hexColor, labelText) {
+            const spec = BIKE_SPECS[type] || BIKE_SPECS.superbike;
+            const group = new THREE.Group();
+            const paintMat = new THREE.MeshStandardMaterial({ color: hexColor, metalness: 0.45, roughness: 0.35 });
+            const tireMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.95 });
+            const glassMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.85, roughness: 0.15 });
+            const cargoMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.6 });
+
+            const wheelGeo = new THREE.CylinderGeometry(spec.wheelR, spec.wheelR, 0.34, 16);
+            wheelGeo.rotateZ(Math.PI / 2);
+            const wheelPositions = [
+                [-spec.bodyW / 2 - 0.05, spec.wheelR, -spec.bodyLen / 2 + 0.7],
+                [spec.bodyW / 2 + 0.05, spec.wheelR, -spec.bodyLen / 2 + 0.7],
+                [-spec.bodyW / 2 - 0.05, spec.wheelR, spec.bodyLen / 2 - 0.8],
+                [spec.bodyW / 2 + 0.05, spec.wheelR, spec.bodyLen / 2 - 0.8]
+            ];
+            wheelPositions.forEach(p => {
+                const w = new THREE.Mesh(wheelGeo, tireMat);
+                w.position.set(p[0], p[1], p[2]);
+                group.add(w);
+            });
+
+            // Kabin Lori Depan
+            const cab = new THREE.Mesh(new THREE.BoxGeometry(spec.bodyW, 1.8, 1.7), paintMat);
+            cab.position.set(0, spec.wheelR + 1.0, -spec.bodyLen / 2 + 0.9);
+            group.add(cab);
+
+            // Cermin Hadapan
+            const windshield = new THREE.Mesh(new THREE.BoxGeometry(spec.bodyW * 0.88, 0.75, 0.1), glassMat);
+            windshield.position.set(0, spec.wheelR + 1.35, -spec.bodyLen / 2 + 0.04);
+            group.add(windshield);
+
+            // Kotak Kargo / Kontena Belakang
+            const cargo = new THREE.Mesh(new THREE.BoxGeometry(spec.bodyW * 1.04, 2.1, spec.bodyLen - 1.9), cargoMat);
+            cargo.position.set(0, spec.wheelR + 1.2, 0.95);
+            group.add(cargo);
+
+            // Tag nama di atas pelumba lain
+            const tagCanvas = document.createElement('canvas');
+            tagCanvas.width = 256; tagCanvas.height = 64;
+            const ctx = tagCanvas.getContext('2d');
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
+            ctx.fillRect(0, 8, 256, 48);
+            ctx.font = 'bold 28px Inter, sans-serif';
+            ctx.fillStyle = '#38bdf8';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(labelText, 128, 32);
+            const tagTex = new THREE.CanvasTexture(tagCanvas);
+            const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tagTex }));
+            sprite.scale.set(3.6, 0.9, 1);
+            sprite.position.set(0, spec.wheelR + 3.1, 0);
+
+            group.add(sprite);
+            return group;
+        }
+<!-- ... existing code ... -->
+        // ==========================================
+        // 2. KONFIGURASI LORI & KEADAAN GAME
+        // ==========================================
+        const BIKE_SPECS = {
+            superbike: { maxSpeed: 88, accel: 22, steer: 12, lives: 4, bodyLen: 5.4, bodyW: 2.1, wheelR: 0.52 },
+            kapcai:    { maxSpeed: 72, accel: 24, steer: 16, lives: 3, bodyLen: 4.4, bodyW: 1.9, wheelR: 0.45 },
+            cruiser:   { maxSpeed: 78, accel: 18, steer: 10, lives: 5, bodyLen: 5.8, bodyW: 2.25, wheelR: 0.56 }
+        };
+<!-- ... existing code ... -->
+        // ==========================================
+        // 4. BINA MODEL LORI 3D
+        // ==========================================
+        let bikeGroup = new THREE.Group();
+        scene.add(bikeGroup);
+
+        function buildBikeMesh(type, hexColor) {
+            scene.remove(bikeGroup);
+            const spec = BIKE_SPECS[type];
+            const group = new THREE.Group();
+            const paintMat = new THREE.MeshStandardMaterial({ color: hexColor, metalness: 0.45, roughness: 0.35 });
+            const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+            const tireMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.95 });
+            const glassMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.9, roughness: 0.1 });
+            const cargoMat = new THREE.MeshStandardMaterial({
+                color: type === 'cruiser' ? 0xf59e0b : 0xe2e8f0,
+                roughness: 0.55,
+                metalness: 0.2
+            });
+
+            // Casis Bawah Lori
+            const chassis = new THREE.Mesh(new THREE.BoxGeometry(spec.bodyW * 0.9, 0.35, spec.bodyLen), darkMat);
+            chassis.position.set(0, spec.wheelR + 0.15, 0);
+            chassis.castShadow = true;
+            group.add(chassis);
+
+            // Tayar Depan & Belakang (4 atau 6 roda)
+            const wheelGeo = new THREE.CylinderGeometry(spec.wheelR, spec.wheelR, 0.36, 18);
+            wheelGeo.rotateZ(Math.PI / 2);
+            const wheelCoords = [
+                [-spec.bodyW / 2, spec.wheelR, -spec.bodyLen / 2 + 0.75],
+                [spec.bodyW / 2, spec.wheelR, -spec.bodyLen / 2 + 0.75],
+                [-spec.bodyW / 2, spec.wheelR, spec.bodyLen / 2 - 0.85],
+                [spec.bodyW / 2, spec.wheelR, spec.bodyLen / 2 - 0.85]
+            ];
+            if (type !== 'kapcai') {
+                wheelCoords.push(
+                    [-spec.bodyW / 2, spec.wheelR, spec.bodyLen / 2 - 2.0],
+                    [spec.bodyW / 2, spec.wheelR, spec.bodyLen / 2 - 2.0]
+                );
+            }
+            wheelCoords.forEach(([wx, wy, wz]) => {
+                const wheel = new THREE.Mesh(wheelGeo, tireMat);
+                wheel.position.set(wx, wy, wz);
+                wheel.castShadow = true;
+                group.add(wheel);
+            });
+
+            // Kabin Lori Depan
+            const cabLen = 1.75;
+            const cab = new THREE.Mesh(new THREE.BoxGeometry(spec.bodyW, 1.85, cabLen), paintMat);
+            cab.position.set(0, spec.wheelR + 1.05, -spec.bodyLen / 2 + cabLen / 2 + 0.05);
+            cab.castShadow = true;
+            group.add(cab);
+
+            // Cermin Hadapan Lori
+            const windshield = new THREE.Mesh(new THREE.BoxGeometry(spec.bodyW * 0.88, 0.78, 0.1), glassMat);
+            windshield.position.set(0, spec.wheelR + 1.4, -spec.bodyLen / 2 + 0.02);
+            group.add(windshield);
+
+            // Kotak Kargo / Kontena / Bak Tipper Belakang
+            const cargoLen = spec.bodyLen - cabLen - 0.25;
+            const cargoH = type === 'cruiser' ? 1.35 : 2.15;
+            const cargo = new THREE.Mesh(new THREE.BoxGeometry(spec.bodyW * 1.04, cargoH, cargoLen), cargoMat);
+            cargo.position.set(0, spec.wheelR + 0.35 + cargoH / 2, spec.bodyLen / 2 - cargoLen / 2);
+            cargo.castShadow = true;
+            group.add(cargo);
+
+            // Lampu Belakang Merah (Kiri & Kanan)
+            const tailGeo = new THREE.BoxGeometry(0.45, 0.18, 0.08);
+            const tailMat = new THREE.MeshBasicMaterial({ color: 0xff2244 });
+            const tl = new THREE.Mesh(tailGeo, tailMat);
+            tl.position.set(-spec.bodyW / 2 + 0.35, spec.wheelR + 0.35, spec.bodyLen / 2 + 0.02);
+            const tr = tl.clone();
+            tr.position.x = spec.bodyW / 2 - 0.35;
+            group.add(tl, tr);
+
+            bikeGroup = group;
+            scene.add(bikeGroup);
+        }
+<!-- ... existing code ... -->
+                // Condong (lean) lori lebih lembut ketika membelok
+                const targetTilt = -moveDir * 0.12;
+                player.tilt += (targetTilt - player.tilt) * 10 * dt;
+                bikeGroup.position.set(player.x, 0, 0);
+                bikeGroup.rotation.z = player.tilt;
+<!-- ... existing code ... -->
+                // Kamera Mengikut Lori + Gegaran
+                let shakeX = 0, shakeY = 0;
+                if (player.shake > 0) {
+                    shakeX = (Math.random() - 0.5) * player.shake;
+                    shakeY = (Math.random() - 0.5) * player.shake;
+                    player.shake = Math.max(0, player.shake - dt * 1.8);
+                }
+                camera.position.x += (player.x * 0.65 - camera.position.x) * 8 * dt + shakeX;
+                camera.position.y = 5.4 + shakeY;
+                camera.position.z = usingNitro ? 12.2 : 10.8;
+                camera.lookAt(player.x * 0.4, 1.5, -12);
+<!-- ... existing code ... -->
